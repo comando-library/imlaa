@@ -124,6 +124,9 @@
   });
   document.getElementById('copy').addEventListener('click',function(){
     var txt=corr.textContent;
+    if(window.AndroidBridge&&window.AndroidBridge.copy){
+      try{ window.AndroidBridge.copy(txt); copynote.textContent='اتنسخ.'; return; }catch(e){}
+    }
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(function(){copynote.textContent='اتنسخ.';},function(){copynote.textContent='مقدرتش أنسخ، علّم وانسخ بنفسك.';});
     } else { copynote.textContent='علّم النص وانسخه بنفسك.'; }

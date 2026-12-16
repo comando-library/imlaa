@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمارين | مصحّح الإملاء العربي</title>
+<meta name="description" content="عشر جمل فيهم غلطات إملائية معروفة: صلّحها وخد تصحيح فوري وشرح لكل غلطة.">
+<meta name="theme-color" content="#06090e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="أبوسحلي تك">
+<meta property="og:title" content="تمارين الإملاء">
+<meta property="og:description" content="عشر جمل فيهم غلطات، صلّحها وخد الشرح.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="index.html"><span class="logo"></span><span>أبوسحلي تك<small>مصحّح الإملاء العربي</small></span></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="check.html">نص حر</a><a class="on" href="practice.html">تمارين</a><a href="rules.html">القواعد</a></nav>
+</div></header>
+
+<main class="wrap lesson" style="max-width:900px">
+<h1 style="display:block">تمارين</h1>
+<p class="promise">عشر جمل، في كل واحدة غلطة أو أكتر. اكتب الجملة صح، وخد التصحيح والشرح على طول.</p>
+
+<div class="prog"><i id="bar"></i></div>
+<p class="tiny" id="count">تمرين ١ من ١٠ · النتيجة: ٠</p>
+
+<div class="ex" id="ex">
+  <p class="q" id="q"></p>
+  <textarea id="t" class="editor" style="min-height:110px" placeholder="اكتب الجملة صح هنا..."></textarea>
+  <div class="row" style="margin-top:12px">
+    <button class="btn-p" id="check">صحّح</button>
+    <button class="btn-g" id="hint">فين الغلطة؟</button>
+    <button class="btn-g" id="show">شوف الحل</button>
+    <button class="btn-g" id="next" style="display:none">اللي بعده ←</button>
+  </div>
+</div>
+
+<div id="fb"></div>
+<p class="tiny" style="margin-top:20px"><a href="rules.html">القواعد السبعة بشرح بسيط ←</a></p>
+</main>
+
+<footer class="foot"><div class="wrap"><p><b>أبوسحلي تك</b> — أدوات عربية ببلاش.</p></div></footer>
+
+<script>
+var EX=[
+ {q:'ذهبت إلى المدرسه مع أخي.', a:'ذهبت إلى المدرسة مع أخي.',
+  t:[{w:'المدرسه', r:'المدرسة', rule:'التاء المربوطة',
+      why:'آخر الكلمة تاء مربوطة «ة» مش هاء. جرّب «مدرستي» — التاء بتظهر، يبقى «ة».'}]},
+ {q:'هذة المشكلة محتاجة حل.', a:'هذه المشكلة محتاجة حل.',
+  t:[{w:'هذة', r:'هذه', rule:'الهاء في الآخر',
+      why:'«هذه» آخرها هاء مش تاء مربوطة. الهاء هنا حرف من الكلمة نفسها.'}]},
+ {q:'انا احب القراءة.', a:'أنا أحب القراءة.',
+  t:[{w:'انا', r:'أنا', rule:'همزة القطع', why:'«أنا» أولها همزة قطع، بتتكتب همزة فوق الألف.'},
+     {w:'احب', r:'أحب', rule:'همزة القطع', why:'«أحب» أولها همزة قطع: أحب.'}]},
+ {q:'إستخدام الكمبيوتر وفّر وقت كبير.', a:'استخدام الكمبيوتر وفّر وقت كبير.',
+  t:[{w:'إستخدام', r:'استخدام', rule:'همزة الوصل',
+      why:'«استخدام» على وزن استفعال، وأولها همزة وصل: ألف من غير همزة.'}]},
+ {q:'هو مسؤل عن القسم.', a:'هو مسؤول عن القسم.',
+  t:[{w:'مسؤل', r:'مسؤول', rule:'الهمزة المتوسطة',
+      why:'الهمزة المتوسطة بتتكتب على حرف يناسب أقوى الحركتين: الضمة أقوى من الكسرة، فبتتكتب على واو: مسؤول.'}]},
+ {q:'الذى فى الحقيبة كتابى.', a:'الذي في الحقيبة كتابي.',
+  t:[{w:'الذى', r:'الذي', rule:'الألف المقصورة والياء', why:'«الذي» آخرها ياء بنقطتين، مش ألف مقصورة.'},
+     {w:'فى', r:'في', rule:'الألف المقصورة والياء', why:'«في» آخرها ياء بنقطتين.'},
+     {w:'كتابى', r:'كتابي', rule:'الألف المقصورة والياء', why:'الياء هنا ضمير المتكلم، وبتتكتب بنقطتين: كتابي.'}]},
+ {q:'شكرا جدا على مساعدتك.', a:'شكرًا جدًا على مساعدتك.',
+  t:[{w:'شكرا', r:'شكرًا', rule:'التنوين', why:'«شكرًا» منصوبة ومنوّنة، فبتتكتب بألف بعد التنوين.'},
+     {w:'جدا', r:'جدًا', rule:'التنوين', why:'«جدًا» بتنوين الفتح: التنوين على الحرف الأخير وبعده ألف.'}]},
+ {q:'الطلاب لم يذهبو إلى الفصل.', a:'الطلاب لم يذهبوا إلى الفصل.',
+  t:[{w:'يذهبو', r:'يذهبوا', rule:'الألف الفارقة',
+      why:'واو الجماعة بيتكتب بعدها ألف: «يذهبوا» مش «يذهبو». الألف دي بتفرّقها عن واو العطف.'}]},
+ {q:'أريد إن أتعلم الإملاء.', a:'أريد أن أتعلم الإملاء.',
+  t:[{w:'إن', r:'أن', rule:'إن و أن',
+      why:'بعد فعل زي «أريد» بنكتب «أن» لأنها مصدرية: أريد أن أتعلم.'}]},
+ {q:'لا ذهبت إلى المدرسة أمس.', a:'ما ذهبت إلى المدرسة أمس.',
+  t:[{w:'لا', r:'ما', rule:'لا و ما',
+      why:'نفي الماضي بـ«ما»: «ما ذهبت». و«لا» للنفي في الحاضر.'}]}
+];
+var i=0, score=0;
+var q=document.getElementById('q'), t=document.getElementById('t'), fb=document.getElementById('fb'),
+    bar=document.getElementById('bar'), count=document.getElementById('count'),
+    bCheck=document.getElementById('check'), bHint=document.getElementById('hint'),
+    bShow=document.getElementById('show'), bNext=document.getElementById('next');
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function norm(s){return String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[.,،؛:!?«»"'()]/g,'').replace(/\s+/g,' ').trim();}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function render(){
+  var ex=EX[i];
+  q.innerHTML=esc(ex.q);
+  t.value=''; t.disabled=false;
+  fb.innerHTML='';
+  bCheck.style.display=''; bHint.style.display=''; bShow.style.display=''; bNext.style.display='none';
+  bar.style.width=(i/EX.length*100)+'%';
+  count.textContent='تمرين '+ar(i+1)+' من '+ar(EX.length)+' · النتيجة: '+(score?ar(score):'صفر');
+}
+function feedback(ok, head, bodyHtml){
+  fb.innerHTML='<div class="fix" style="border-color:'+(ok?'rgba(30,190,93,.5)':'var(--line)')+'">'+
+    '<span class="ic '+(ok?'ok':'e')+'">'+(ok?'✓':'!')+'</span><div class="body">'+
+    '<div class="pair">'+esc(head)+'</div>'+bodyHtml+'</div></div>';
+}
+function explain(ex){
+  var h='';
+  ex.t.forEach(function(x){
+    h+='<div class="fix"><span class="ic r">•</span><div class="body">'+
+       '<div class="pair"><b>'+esc(x.r)+'</b> <span class="tiny">بدل</span> <s>'+esc(x.w)+'</s></div>'+
+       '<div class="why">'+esc(x.why)+'</div><span class="rule">'+esc(x.rule)+'</span></div></div>';
+  });
+  h+='<div class="corrected">'+esc(ex.a)+'</div>';
+  return h;
+}
+bCheck.addEventListener('click',function(){
+  var ex=EX[i], u=norm(t.value), a=norm(ex.a);
+  if(!t.value.trim()){ feedback(false,'اكتب الجملة الأول.', ''); return; }
+  var all=true, list='';
+  ex.t.forEach(function(x){
+    var ok=u.indexOf(norm(x.r))>=0 && u.indexOf(norm(x.w))<0;
+    if(!ok) all=false;
+    list+='<div class="why">'+(ok?'✓ ':'✗ ')+esc(x.r)+' بدل '+esc(x.w)+'</div>';
+  });
+  var perfect=(u===a);
+  if(perfect){ score++; feedback(true,'تمام! الجملة صح زي ما هي.', explain(ex)); }
+  else if(all){ score++; feedback(true,'الغلطات اتصلحت، بس فيه فرق بسيط في باقي الجملة.', list+explain(ex)); }
+  else { feedback(false,'لسه فيه حاجة. بصّ على التصحيح والشرح:', list+explain(ex)); }
+  count.textContent='تمرين '+ar(i+1)+' من '+ar(EX.length)+' · النتيجة: '+(score?ar(score):'صفر');
+  bCheck.style.display='none'; bHint.style.display='none'; bShow.style.display='none';
+  bNext.style.display=''; bNext.textContent = (i===EX.length-1) ? 'النتيجة النهائية ←' : 'اللي بعده ←';
+  t.disabled=true;
+});
+bHint.addEventListener('click',function(){
+  var ex=EX[i], h=esc(ex.q);
+  ex.t.forEach(function(x){ h=h.replace(esc(x.w),'<b>'+esc(x.w)+'</b>'); });
+  q.innerHTML=h;
+});
+bShow.addEventListener('click',function(){
+  var ex=EX[i];
+  feedback(false,'الحل الكامل:', explain(ex));
+  bCheck.style.display='none'; bHint.style.display='none'; bShow.style.display='none';
+  bNext.style.display=''; t.disabled=true;
+  bNext.textContent = (i===EX.length-1) ? 'النتيجة النهائية ←' : 'اللي بعده ←';
+});
+bNext.addEventListener('click',function(){
+  if(i===EX.length-1){
+    var msg = score===EX.length ? 'كل التمارين صح. جرّب نصك في وضع «نص حر».' :
+      (score>=7 ? 'نتيجة حلوة. راجع القواعد اللي غلطت فيها وجرّب تاني.' : 'راجع صفحة القواعد، وبعدين عيد التمارين — التكرار هو اللي بيثبّت.');
+    document.getElementById('ex').innerHTML='<h2 style="margin:0 0 6px">خلصت التمارين</h2>'+
+      '<p class="lead">جبت <b>'+ar(score)+'</b> من <b>'+ar(EX.length)+'</b>.</p><p class="lead">'+esc(msg)+'</p>'+
+      '<div class="row" style="margin-top:16px"><button class="btn-p" onclick="location.reload()">عيد من الأول</button>'+
+      '<a class="btn-g" href="check.html" style="text-decoration:none">جرّب نصك</a>'+
+      '<a class="btn-g" href="rules.html" style="text-decoration:none">صفحة القواعد</a></div>';
+    bar.style.width='100%';
+    return;
+  }
+  i++; render();
+});
+render();
+</script>
+</body>
+</html>

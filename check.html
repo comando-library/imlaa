@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نص حر | مصحّح الإملاء العربي</title>
+<meta name="description" content="الصق نصك العربي وخد تقرير بالغلطات الإملائية مع الشكل الصح وسبب التصحيح.">
+<meta name="theme-color" content="#06090e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="أبوسحلي تك">
+<meta property="og:title" content="نص حر | مصحّح الإملاء العربي">
+<meta property="og:description" content="الصق نصك وخد تقرير بالغلطات وشرحها.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="index.html"><span class="logo"></span><span>أبوسحلي تك<small>مصحّح الإملاء العربي</small></span></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a class="on" href="check.html">نص حر</a><a href="practice.html">تمارين</a><a href="rules.html">القواعد</a></nav>
+</div></header>
+
+<main class="wrap lesson" style="max-width:900px">
+<h1 style="display:block">صحّح نصّك</h1>
+<p class="promise">اكتب في الصندوق، والتقرير بيتحدّث لوحده وإنت بتكتب.</p>
+<p class="meta">كل حاجة بتحصل في متصفحك. النص مش بيتبعت لأي سيرفر ومش بيتسجل.</p>
+
+<div class="tools">
+<textarea id="t" class="editor" placeholder="اكتب هنا أو الصق نصك..."></textarea>
+<div class="row">
+<button class="btn-p" id="go">صحّح النص</button>
+<button class="btn-g" id="sample">هات مثال فيه غلطات</button>
+<button class="btn-g" id="clear">امسح</button>
+</div>
+</div>
+
+<div id="sum" class="sum"></div>
+<div id="out" class="out" style="display:none"></div>
+<div id="list"></div>
+
+<div id="corrbox" style="display:none">
+<h2 class="sec" style="font-size:22px;margin:26px 0 8px">النص بعد التصحيح</h2>
+<div id="corr" class="corrected"></div>
+<div class="row" style="margin-top:10px"><button class="btn-g" id="copy">انسخ النص المصحّح</button><span class="tiny" id="copynote"></span></div>
+</div>
+
+<div class="note" style="margin-top:26px">
+<p><b>فاكر:</b> التطبيق بيمسك القواعد الإملائية الشائعة، مش النحو ولا المعنى. لو ظهرت علامة <mark class="r">صفراء</mark> يبقى فيه احتمالين والاختيار بيعتمد على جملتك، فبصّ عليها بنفسك.</p>
+</div>
+<p class="tiny"><a href="rules.html">شرح القواعد السبعة ←</a></p>
+</main>
+
+<footer class="foot"><div class="wrap"><p><b>أبوسحلي تك</b> — أدوات عربية ببلاش.</p>
+<p class="muted">قايمة الكلمات مبنية على <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> بترخيص CC BY-SA 4.0.</p></div></footer>
+
+<script src="words-1.js"></script>
+<script src="words-2.js"></script>
+<script src="words-3.js"></script>
+<script src="spell.js"></script>
+<script>
+(function(){
+  var t=document.getElementById('t'), sum=document.getElementById('sum'), out=document.getElementById('out'),
+      list=document.getElementById('list'), corr=document.getElementById('corr'), corrbox=document.getElementById('corrbox'),
+      copynote=document.getElementById('copynote');
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+  function plural(n,one,two,few,many){ if(n===1) return one; if(n===2) return two; if(n>=3&&n<=10) return few; return many; }
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function render(text,issues){
+    var h='',pos=0;
+    issues.forEach(function(is){
+      h+=esc(text.slice(pos,is.start));
+      h+='<mark class="'+(is.level==='error'?'e':'r')+'">'+esc(text.slice(is.start,is.end))+'</mark>';
+      pos=is.end;
+    });
+    h+=esc(text.slice(pos));
+    return h.replace(/\n/g,'<br>');
+  }
+  function correctedText(text,issues){
+    var h='',pos=0;
+    issues.forEach(function(is){
+      h+=text.slice(pos,is.start);
+      h+= (is.level==='error' && is.fix.indexOf(' / ')<0) ? is.fix : text.slice(is.start,is.end);
+      pos=is.end;
+    });
+    return h+text.slice(pos);
+  }
+  function run(){
+    var text=t.value;
+    if(!text.trim()){ sum.innerHTML=''; out.style.display='none'; list.innerHTML=''; corrbox.style.display='none'; return; }
+    var r=Imlaa.analyze(text);
+    if(!r.issues.length){
+      sum.innerHTML='<span class="pill ok">مفيش غلطات في القواعد السبعة</span>'+
+        '<span class="tiny" style="font-weight:400">التطبيق مش قاموس كامل — النحو والمعنى مش في حسابه.</span>';
+      out.style.display='none'; list.innerHTML=''; corrbox.style.display='none';
+      return;
+    }
+    sum.innerHTML='';
+    if(r.errors) sum.innerHTML+='<span class="pill e">'+ar(r.errors)+' '+plural(r.errors,'غلطة واحدة','غلطتين','غلطات','غلطة')+'</span>';
+    if(r.reviews) sum.innerHTML+='<span class="pill r">'+ar(r.reviews)+' '+plural(r.reviews,'محتاجة مراجعة','محتاجتين مراجعة','محتاجين مراجعة','محتاجة مراجعة')+'</span>';
+    out.style.display='block';
+    out.innerHTML=render(text,r.issues);
+    var cards='';
+    r.issues.forEach(function(is,i){
+      var name=(Imlaa.RULES[is.rule]&&Imlaa.RULES[is.rule].name)||'';
+      cards+='<div class="fix"><span class="ic '+(is.level==='error'?'e':'r')+'">'+(i+1)+'</span><div class="body">'+
+        '<div class="pair"><b>'+esc(is.fix)+'</b> <span class="tiny">بدل</span> <s>'+esc(is.raw)+'</s></div>'+
+        (is.why?'<div class="why">'+esc(is.why)+'</div>':'')+
+        (is.tip?'<div class="why" style="color:var(--muted);font-size:15px">'+esc(is.tip)+'</div>':'')+
+        (name?'<span class="rule">'+esc(name)+'</span>':'')+
+        '</div></div>';
+    });
+    list.innerHTML=cards;
+    corr.textContent=correctedText(text,r.issues);
+    corrbox.style.display='block';
+  }
+  var timer=null;
+  t.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(run,450); });
+  document.getElementById('go').addEventListener('click',run);
+  document.getElementById('clear').addEventListener('click',function(){ t.value=''; run(); t.focus(); });
+  document.getElementById('sample').addEventListener('click',function(){
+    t.value='انا ذهبت الي المدرسه الصبح وشكرا جدا علي الشرح، والطلاب لم يذهبو الي الفصل. أريد إن أتعلم الإملاء عشان أكتب صح.';
+    run();
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    var txt=corr.textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){copynote.textContent='اتنسخ.';},function(){copynote.textContent='مقدرتش أنسخ، علّم وانسخ بنفسك.';});
+    } else { copynote.textContent='علّم النص وانسخه بنفسك.'; }
+  });
+  if(t.value) run();
+})();
+</script>
+</body>
+</html>
